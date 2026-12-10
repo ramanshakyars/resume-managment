@@ -701,8 +701,13 @@ function renderRevisionPanelHtml(resolved, profile) {
 
   return `
     <div class="rev-head">
-      <p class="rev-eyebrow">QUICK REVISION</p>
-      <h2>Key Points for This Profile</h2>
+      <div class="rev-head-row">
+        <div>
+          <p class="rev-eyebrow">QUICK REVISION</p>
+          <h2>Key Points for This Profile</h2>
+        </div>
+        <button type="button" class="btn-sm" id="closeRevisionBtn" title="Hide Key Points panel" aria-label="Close panel">✕</button>
+      </div>
       <p class="rev-sub">${escapeHtml(profile.label)}</p>
     </div>
 

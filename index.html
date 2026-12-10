@@ -4,13 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Local multi-candidate, multi-profile resume and job application studio">
-  <title>Local Resume Studio</title>
+  <title>Resume Studio — ATS Resume &amp; Job Kit</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Cpath d='M10 7h8.5L23 11.5V24a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 9 24V8.5A1.5 1.5 0 0 1 10.5 7Z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M18 7v5h5M13 15.5h6M13 19.5h6M13 22.5h3.5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="app-header">
     <div class="brand-wrap">
-      <div class="brand-mark" aria-hidden="true">R</div>
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="8" y1="13" x2="16" y2="13"/>
+          <line x1="8" y1="17" x2="16" y2="17"/>
+          <line x1="8" y1="20" x2="12" y2="20"/>
+        </svg>
+      </div>
       <div>
         <p class="eyebrow">LOCAL RESUME STUDIO</p>
         <h1 id="appHeading">Job Application Kit</h1>
@@ -23,6 +32,8 @@
         <label class="swatch-custom" title="Pick any custom color">
           <input id="customThemeColor" type="color" value="#1d4ed8" aria-label="Custom theme color">
         </label>
+        <span class="theme-sep" aria-hidden="true"></span>
+        <button type="button" class="mode-toggle" id="modeToggleBtn" title="Toggle Dark / Light mode" aria-label="Toggle dark mode">🌙 Dark</button>
       </div>
       <div class="buttons">
         <button class="btn btn-ghost" id="headerGuideBtn" title="How to use & upload your resume file">? Guide</button>
@@ -39,6 +50,10 @@
       <label class="field"><span class="control-label">Profile</span><select id="profileSelect" aria-label="Resume profile"></select></label>
       <label class="field"><span class="control-label">All Templates</span><select id="templateSelect" aria-label="Resume template"></select></label>
       <label class="field"><span class="control-label">Links</span><select id="contactSelect" aria-label="How to show links"></select></label>
+      <div class="field field-action">
+        <span class="control-label">Panel</span>
+        <button type="button" class="btn-sm rev-toggle-btn" id="toggleRevisionBtn" title="Show or hide right-side Key Points panel">Hide Key Points</button>
+      </div>
     </div>
   </div>
 

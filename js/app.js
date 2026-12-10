@@ -46,7 +46,31 @@ function applyAppTheme(hex) {
     btn.classList.toggle("active", btn.dataset.hex.toLowerCase() === String(hex).toLowerCase());
   });
   if ($("customThemeColor")) $("customThemeColor").value = hex;
+  const fav = document.querySelector('link[rel="icon"]');
+  if (fav) {
+    const enc = encodeURIComponent(hex);
+    fav.href = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='${enc}'/%3E%3Cpath d='M10 7h8.5L23 11.5V24a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 9 24V8.5A1.5 1.5 0 0 1 10.5 7Z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M18 7v5h5M13 15.5h6M13 19.5h6M13 22.5h3.5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E`;
+  }
   store.set("themeColor", hex);
+}
+
+function applyColorMode(mode) {
+  const dark = mode === "dark";
+  document.documentElement.dataset.mode = dark ? "dark" : "light";
+  const btn = $("modeToggleBtn");
+  if (btn) btn.textContent = dark ? "☀️ Light" : "🌙 Dark";
+  store.set("colorMode", dark ? "dark" : "light");
+}
+
+function applyRevisionPanel(open) {
+  const ws = document.querySelector(".workspace");
+  const panel = $("revisionPanel");
+  const btn = $("toggleRevisionBtn");
+  if (ws) ws.classList.toggle("rev-closed", !open);
+  if (panel) panel.hidden = !open;
+  if (btn) btn.textContent = open ? "Hide Key Points" : "Show Key Points";
+  store.set("revOpen", open);
+  updatePageEstimate();
 }
 
 function initThemePicker() {
@@ -61,6 +85,22 @@ function initThemePicker() {
   });
   $("customThemeColor").addEventListener("input", e => applyAppTheme(e.target.value));
   applyAppTheme(store.get("themeColor", THEME_PRESETS[0].hex));
+
+  // Dark / Light mode
+  applyColorMode(store.get("colorMode", "light"));
+  $("modeToggleBtn").addEventListener("click", () => {
+    const next = document.documentElement.dataset.mode === "dark" ? "light" : "dark";
+    applyColorMode(next);
+  });
+
+  // Right-side Key Points panel open/close
+  applyRevisionPanel(store.get("revOpen", true));
+  $("toggleRevisionBtn").addEventListener("click", () => {
+    applyRevisionPanel($("revisionPanel").hidden);
+  });
+  $("revisionPanel").addEventListener("click", e => {
+    if (e.target.id === "closeRevisionBtn") applyRevisionPanel(false);
+  });
 }
 
 const CONTACT_MODES = {
@@ -703,10 +743,7 @@ async function init() {
     state.candidateId = cand.id;
     store.set("candidate", cand.id);
     $("candidateSelect").value = cand.id;
-    document.title = `${cand.displayName} | Resume Studio`;
     $("appHeading").textContent = `${cand.displayName} — Job Application Kit`;
-    const mark = document.querySelector(".brand-mark");
-    if (mark) mark.textContent = (cand.displayName || "R").trim().charAt(0).toUpperCase();
 
     // Load candidate-scoped state
     state.format = { fontSize: 100, spacing: 1, font: "", ...cStore.get("format", {}) };
