@@ -330,6 +330,7 @@ function render() {
   $("answersPane").innerHTML = renderAnswersHtml(resolved, state.job);
   $("hrPane").innerHTML = renderHrInfoHtml(resolved, state.job);
   $("prepPane").innerHTML = renderInterviewPrepHtml(resolved, state.job, profile);
+  if ($("revisionPanel")) $("revisionPanel").innerHTML = renderRevisionPanelHtml(resolved, profile);
 
   $("templateName").textContent = `${profile.label} · ${TEMPLATES[state.template]}`;
   $("iconWarning").hidden = state.contactMode !== "icons";
@@ -920,6 +921,10 @@ async function init() {
 
   // Tabs
   document.querySelectorAll("[data-tab]").forEach(btn => btn.addEventListener("click", () => setTab(btn.dataset.tab)));
+  document.addEventListener("click", e => {
+    const jump = e.target.closest("[data-jump-tab]");
+    if (jump) setTab(jump.dataset.jumpTab);
+  });
 
   // Copy buttons (delegated)
   document.addEventListener("click", e => {

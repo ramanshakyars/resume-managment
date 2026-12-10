@@ -675,6 +675,71 @@ function renderGuideHtml(candidate, uploadedList = []) {
     </article>`;
 }
 
+/* ---------- Right-Side Profile Revision Key Points ---------- */
+function renderRevisionPanelHtml(resolved, profile) {
+  const app = resolved.application || {};
+  const focus = profile.focusTags || [];
+
+  // 1. Top skills actually listed on this profile's resume
+  const skillGroups = resolved.skills.slice(0, 4).map(s => {
+    const top = s.items.split(",").map(x => x.trim()).filter(Boolean).slice(0, 6).join(", ");
+    return `<li><strong>${escapeHtml(s.label)}:</strong> ${escapeHtml(top)}</li>`;
+  }).join("");
+
+  // 2. Concrete numbers / named projects appearing in this profile's bullets
+  const allBullets = resolved.experience.flatMap(j => j.groups.flatMap(g => g.bullets));
+  const metricBullets = allBullets.filter(b => /\d+|@[\w/-]+|Assent|Smile AI|Ray of Light|HRMS|Real Estate/i.test(b)).slice(0, 5);
+  const keyBullets = (profile.revisionPoints?.length ? profile.revisionPoints : metricBullets).map(b => {
+    const short = b.length > 130 ? `${b.slice(0, 127).trim()}…` : b;
+    return `<li>${escapeHtml(short)}</li>`;
+  }).join("");
+
+  // 3. Top 2 matching STAR stories for quick recall
+  const topStories = [...(app.starStories || [])]
+    .sort((a, b) => (b.tags || []).filter(t => focus.includes(t)).length - (a.tags || []).filter(t => focus.includes(t)).length)
+    .slice(0, 2);
+
+  return `
+    <div class="rev-head">
+      <p class="rev-eyebrow">QUICK REVISION</p>
+      <h2>Key Points for This Profile</h2>
+      <p class="rev-sub">${escapeHtml(profile.label)}</p>
+    </div>
+
+    <div class="rev-block">
+      <h3>30-Sec Pitch</h3>
+      <p>${escapeHtml(app.keyHighlight || resolved.summary[0] || "")}</p>
+    </div>
+
+    <div class="rev-block">
+      <h3>Topics Interviewers Will Ask</h3>
+      <ul>${skillGroups}</ul>
+    </div>
+
+    ${keyBullets ? `<div class="rev-block">
+      <h3>Highlights on This Resume</h3>
+      <ul>${keyBullets}</ul>
+    </div>` : ""}
+
+    ${topStories.length ? `<div class="rev-block">
+      <h3>STAR Stories to Recall</h3>
+      <ul>${topStories.map(s => `<li><strong>${escapeHtml(s.title)}</strong> — ${escapeHtml(s.result)}</li>`).join("")}</ul>
+      <button type="button" class="btn-sm" data-jump-tab="prep" style="margin-top:6px;width:100%">Open full Interview Prep →</button>
+    </div>` : ""}
+
+    <div class="rev-block rev-facts">
+      <h3>HR Facts</h3>
+      <div class="fact-grid">
+        <span>Exp: <strong>${escapeHtml(app.relevantExperience || `${app.yearsExperience || ""} yrs`)}</strong></span>
+        <span>Notice: <strong>${escapeHtml(app.noticePeriod || "—")}</strong></span>
+        <span>CTC: <strong>${escapeHtml(app.currentCtc || "—")}</strong></span>
+        <span>Exp CTC: <strong>${escapeHtml(app.expectedCtc || "—")}</strong></span>
+        <span>Loc: <strong>${escapeHtml(app.currentLocation || resolved.contact.location || "—")}</strong></span>
+        <span>Relocate: <strong>${escapeHtml(app.readyToRelocate || "Yes")}</strong></span>
+      </div>
+    </div>`;
+}
+
 /* ---------- Application Tracker (localStorage) ---------- */
 function renderTrackerHtml(apps) {
   const counts = STATUSES.reduce((acc, s) => { acc[s] = apps.filter(a => a.status === s).length; return acc; }, {});
