@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Local multi-candidate, multi-profile resume and job application studio">
+  <title>Local Resume Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <p class="eyebrow">LOCAL RESUME STUDIO</p>
+      <h1 id="appHeading">Job Application Kit</h1>
+    </div>
+    <div class="toolbar">
+      <label class="field" id="candidateField"><span class="control-label">Candidate</span><select id="candidateSelect" aria-label="Candidate"></select></label>
+      <label class="field"><span class="control-label">Profile</span><select id="profileSelect" aria-label="Resume profile"></select></label>
+      <label class="field"><span class="control-label">Template</span><select id="templateSelect" aria-label="Resume template"></select></label>
+      <label class="field"><span class="control-label">Links</span><select id="contactSelect" aria-label="How to show links"></select></label>
+      <div class="buttons">
+        <button class="btn btn-secondary" id="downloadText" title="Plain text for portals that ask you to paste a resume">TXT</button>
+        <button class="btn btn-secondary" id="downloadHtml">HTML</button>
+        <button class="btn btn-primary" id="printResume">Download PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="tips-panel">
+      <details open>
+        <summary>Job you're applying to</summary>
+        <div class="form-grid">
+          <label>Company<input id="jobCompany" data-job="company" placeholder="e.g. Infosys"></label>
+          <label>Role<input id="jobRole" data-job="role" placeholder="e.g. Senior Angular Developer"></label>
+          <label>Hiring manager / contact<input data-job="manager" placeholder="Hiring Manager"></label>
+          <label>Recruiter email<input data-job="recruiterEmail" type="email" placeholder="hr@company.com"></label>
+          <label>Found on<input data-job="source" placeholder="LinkedIn / Naukri / referral"></label>
+        </div>
+        <div id="dupWarning" class="note warn" hidden></div>
+        <div class="row-btns">
+          <button class="btn-sm primary" id="logApplication">+ Log in tracker</button>
+          <button class="btn-sm" id="clearJob">Clear</button>
+        </div>
+      </details>
+
+      <details open>
+        <summary>Formatting</summary>
+        <div class="form-grid two">
+          <label>Font size
+            <span class="stepper"><button class="btn-sm" data-fs="-1" aria-label="Smaller">A−</button><output id="fsValue">100%</output><button class="btn-sm" data-fs="1" aria-label="Bigger">A+</button></span>
+          </label>
+          <label>Spacing<select id="spacingSelect"><option value="0.75">Tight</option><option value="1">Normal</option><option value="1.25">Relaxed</option></select></label>
+          <label class="span2">Font<select id="fontSelect">
+            <option value="">Template default</option>
+            <option value="arial">Arial</option>
+            <option value="calibri">Calibri</option>
+            <option value="helvetica">Helvetica</option>
+            <option value="georgia">Georgia</option>
+            <option value="garamond">Garamond</option>
+            <option value="times">Times New Roman</option>
+          </select></label>
+        </div>
+        <div class="row-btns">
+          <button class="btn-sm primary" id="fitOnePage">Fit to 1 page</button>
+          <button class="btn-sm" id="resetFormat">Reset</button>
+        </div>
+        <div class="section-toggles">
+          <span class="mini-label">Show sections</span>
+          <div id="sectionToggles" class="toggle-grid"></div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Resume quality audit <span id="auditBadge" class="badge"></span></summary>
+        <div id="auditList" class="audit-list"></div>
+      </details>
+
+      <details open>
+        <summary>ATS keyword check</summary>
+        <textarea id="jdInput" rows="6" placeholder="Paste the job description here…"></textarea>
+        <div id="atsResult"></div>
+      </details>
+
+      <div class="note warn" id="iconWarning" hidden>
+        <strong>Icon-only links:</strong> they stay clickable in the PDF, but some ATS parsers only read visible text. For portal uploads switch <em>Links</em> to “Icon + URL” or “Plain text”.
+      </div>
+      <p class="small">Edit ONLY your file in <code>candidates/</code>. See the <strong>How to Use</strong> tab for the AI prompt &amp; friend setup.</p>
+    </aside>
+
+    <section class="preview-area" aria-label="Documents">
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="resume" class="active">Resume</button>
+        <button role="tab" data-tab="letter">Cover Letter</button>
+        <button role="tab" data-tab="emails">Emails</button>
+        <button role="tab" data-tab="reason">Reason for Change</button>
+        <button role="tab" data-tab="answers">Answers</button>
+        <button role="tab" data-tab="hr">HR Details</button>
+        <button role="tab" data-tab="prep">Interview Prep</button>
+        <button role="tab" data-tab="mailer">Send Emails</button>
+        <button role="tab" data-tab="tracker">Tracker <span id="trackerCount" class="badge"></span></button>
+        <button role="tab" data-tab="guide">How to Use</button>
+      </nav>
+      <div class="preview-topline">
+        <span id="pageInfo">LIVE PREVIEW · <span id="pageEstimate"></span></span>
+        <span id="templateName"></span>
+      </div>
+
+      <div class="pane active" data-pane="resume">
+        <div class="pane-actions">
+          <button class="btn-sm" id="toggleEditMode">Edit on page</button>
+          <button class="btn-sm" id="resetLiveEdit" hidden>Reset to file</button>
+          <span class="small" id="editHint">Click “Edit on page” to tweak any text for this application before downloading PDF.</span>
+        </div>
+        <article id="resume" class="resume ats-classic"></article>
+      </div>
+      <div class="pane" data-pane="letter">
+        <div class="pane-actions"><button class="btn-sm" data-copy-el="coverLetter">Copy text</button><span class="small">Highlighted fields come from “Job you're applying to”.</span></div>
+        <article id="coverLetter" class="resume letter-doc ats-classic"></article>
+      </div>
+      <div class="pane" data-pane="emails"><div id="emailsPane" class="cards"></div></div>
+      <div class="pane" data-pane="reason"><div id="reasonPane" class="cards"></div></div>
+      <div class="pane" data-pane="answers"><div id="answersPane" class="cards"></div></div>
+      <div class="pane" data-pane="hr"><div id="hrPane" class="cards"></div></div>
+      <div class="pane" data-pane="prep"><div id="prepPane" class="cards"></div></div>
+      <div class="pane" data-pane="mailer"><div id="mailerPane" class="cards"></div></div>
+      <div class="pane" data-pane="tracker"><div id="trackerPane"></div></div>
+      <div class="pane" data-pane="guide"><div id="guidePane" class="cards"></div></div>
+    </section>
+  </main>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/core.js"></script>
+  <script src="candidates/index.js"></script>
+  <script src="js/apply.js"></script>
+  <script src="js/mailer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
