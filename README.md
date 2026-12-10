@@ -78,8 +78,12 @@ ResumeBuilder.candidateFiles = [
 
 ## Features Included
 
-- **5 ATS-Friendly Templates** (single-column, selectable text, no tables/images):
-  - `01 · ATS Classic` · `02 · ATS Modern` · `03 · ATS Executive` · `04 · ATS Minimal (safest)` · `05 · ATS Compact (1-page)`
+- **9 Minimal & ATS-Friendly Templates** (all single-column, selectable text, no tables/images — selectable per profile):
+  - `01 · Jake's Resume (LaTeX SWE ★)` — industry-standard Overleaf/LaTeX single-column SWE template
+  - `02 · Harvard OCS Classic` — traditional Garamond/Georgia centered academic & corporate format
+  - `03 · FAANGPath Minimal` — Big Tech metric-driven Calibri/sans-serif layout
+  - `04 · Swiss Clean Minimal` — ultra-clean hairline Inter/Helvetica modern tech layout
+  - `05 · ATS Minimal (B&W)` · `06 · ATS Compact (1-page)` · `07 · ATS Classic (Blue)` · `08 · ATS Modern (Teal)` · `09 · ATS Executive (Serif)`
 - **Unlimited Profiles per Candidate**: Add 5, 10, or more role-specific profiles inside `profiles: [ ... ]` in your single candidate file.
 - **Clickable Icon Links**: Embedded LinkedIn, GitHub, Portfolio, LeetCode, X, Medium, StackOverflow SVG icons — switchable to *Icon + URL* or *Plain text* for strict ATS portals.
 - **Formatting & Live Edit**: Font size (`A−` / `A+`), Spacing (*Tight / Normal / Relaxed*), Font family override, **Fit to 1 page**, **Show/Hide sections**, and **Edit on page** for last-minute tweaks before downloading PDF.

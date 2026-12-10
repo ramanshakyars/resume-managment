@@ -229,7 +229,83 @@ textarea { resize:vertical; margin-top:10px; }
 .var-filled { background:#e6f4ea; padding:0 3px; border-radius:3px; }
 .var-empty { background:#fff3cd; color:#7a5300; padding:0 3px; border-radius:3px; }
 
-/* ---------- 01 · ATS Classic ---------- */
+/* ---------- 01 · Jake's Resume (Overleaf / LaTeX SWE Standard) ---------- */
+.ats-jakes {
+  --font: "Computer Modern Serif", "Latin Modern Roman", "Times New Roman", Times, serif;
+  --accent: #111; --rule: #111; --text: #111; --soft: #222;
+  padding:calc(30px * var(--sp)) 44px;
+}
+.ats-jakes .resume-header { text-align:center; }
+.ats-jakes h1 { font-size:calc(27px * var(--fs)); letter-spacing:.03em; font-weight:700; }
+.ats-jakes .headline { margin:calc(3px * var(--sp)) 0 calc(5px * var(--sp)); font-size:calc(10px * var(--fs)); font-weight:400; font-style:italic; letter-spacing:.02em; color:#222; }
+.ats-jakes .contact { justify-content:center; gap:3px 10px; font-size:calc(9.6px * var(--fs)); color:#111; }
+.ats-jakes .contact .ico { color:#111; }
+.ats-jakes .section { margin-top:calc(12px * var(--sp)); }
+.ats-jakes .section-title { margin:0 0 calc(5px * var(--sp)); padding-bottom:2px; font-variant:small-caps; text-transform:none; font-size:calc(13px * var(--fs)); letter-spacing:.04em; font-weight:700; border-bottom:1px solid #111; }
+.ats-jakes .section p { font-size:calc(10px * var(--fs)); margin-bottom:calc(4px * var(--sp)); line-height:1.38; }
+.ats-jakes .skill-row { font-size:calc(9.8px * var(--fs)) !important; margin-bottom:calc(2.5px * var(--sp)); line-height:1.36; }
+.ats-jakes .job { margin-bottom:calc(9px * var(--sp)); }
+.ats-jakes .job-title { font-size:calc(11px * var(--fs)); }
+.ats-jakes .job-date { font-size:calc(9.8px * var(--fs)); font-style:italic; font-weight:400; color:#111; }
+.ats-jakes .project-name { font-size:calc(10px * var(--fs)); font-weight:400; }
+.ats-jakes .company-meta { font-size:calc(9.4px * var(--fs)); color:#222; margin-bottom:calc(3px * var(--sp)); }
+.ats-jakes .group-title { margin:calc(4px * var(--sp)) 0 1px; font-size:calc(9.8px * var(--fs)); font-style:italic; font-weight:700; }
+.ats-jakes li { font-size:calc(9.6px * var(--fs)); margin-bottom:calc(1.8px * var(--sp)); line-height:1.36; }
+
+/* ---------- 02 · Harvard OCS Classic (Academic & Corporate Minimal) ---------- */
+.ats-harvard {
+  --font: Garamond, "EB Garamond", Georgia, "Times New Roman", serif;
+  --accent: #000; --rule: #000; --text: #000; --soft: #222;
+  padding:calc(36px * var(--sp)) 50px;
+}
+.ats-harvard .resume-header { text-align:center; padding-bottom:calc(8px * var(--sp)); border-bottom:1px solid #000; }
+.ats-harvard h1 { font-size:calc(28px * var(--fs)); letter-spacing:.06em; font-weight:700; }
+.ats-harvard .headline { margin:calc(4px * var(--sp)) 0 calc(6px * var(--sp)); font-size:calc(10.5px * var(--fs)); font-weight:400; letter-spacing:.05em; color:#222; }
+.ats-harvard .contact { justify-content:center; font-size:calc(10px * var(--fs)); color:#000; }
+.ats-harvard .contact .ico { color:#000; }
+.ats-harvard .section { margin-top:calc(14px * var(--sp)); }
+.ats-harvard .section-title { text-align:center; border-bottom:0; padding-bottom:0; margin-bottom:calc(6px * var(--sp)); font-size:calc(12px * var(--fs)); letter-spacing:.14em; font-weight:700; }
+.ats-harvard .section p { font-size:calc(10.8px * var(--fs)); line-height:1.42; }
+.ats-harvard .skill-row { font-size:calc(10.5px * var(--fs)) !important; }
+.ats-harvard .job-title { font-size:calc(11.6px * var(--fs)); }
+.ats-harvard .job-date { color:#000; font-weight:400; }
+.ats-harvard li { font-size:calc(10.4px * var(--fs)); line-height:1.4; }
+
+/* ---------- 03 · FAANGPath Minimal (Big Tech Metric-Driven) ---------- */
+.ats-faangpath {
+  --font: Calibri, Carlito, Arial, Helvetica, sans-serif;
+  --accent: #111827; --rule: #9ca3af; --text: #111827; --soft: #374151;
+  padding:calc(32px * var(--sp)) 46px;
+}
+.ats-faangpath .resume-header { text-align:center; }
+.ats-faangpath h1 { font-size:calc(27px * var(--fs)); font-weight:800; letter-spacing:.02em; }
+.ats-faangpath .headline { margin:calc(4px * var(--sp)) 0 calc(6px * var(--sp)); font-size:calc(10.5px * var(--fs)); font-weight:600; color:#374151; letter-spacing:.04em; }
+.ats-faangpath .contact { justify-content:center; font-size:calc(9.8px * var(--fs)); color:#1f2937; }
+.ats-faangpath .contact .ico { color:#1f2937; }
+.ats-faangpath .section { margin-top:calc(13px * var(--sp)); }
+.ats-faangpath .section-title { margin-bottom:calc(6px * var(--sp)); padding-bottom:2px; font-size:calc(11.5px * var(--fs)); letter-spacing:.09em; font-weight:800; border-bottom:1.5px solid #111827; }
+.ats-faangpath .section p { font-size:calc(10.4px * var(--fs)); line-height:1.4; }
+.ats-faangpath .skill-row { font-size:calc(10px * var(--fs)) !important; margin-bottom:calc(3px * var(--sp)); }
+.ats-faangpath .job { margin-bottom:calc(10px * var(--sp)); }
+.ats-faangpath .job-title { font-size:calc(11.4px * var(--fs)); }
+.ats-faangpath li { font-size:calc(9.9px * var(--fs)); margin-bottom:calc(2px * var(--sp)); line-height:1.38; }
+
+/* ---------- 04 · Swiss Minimal (Ultra-Clean Modern Tech) ---------- */
+.ats-swiss {
+  --font: Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --accent: #111827; --rule: #d1d5db; --text: #111827; --soft: #4b5563;
+  padding:calc(38px * var(--sp)) 52px;
+}
+.ats-swiss h1 { font-size:calc(26px * var(--fs)); font-weight:700; letter-spacing:-.025em; }
+.ats-swiss .headline { margin:calc(5px * var(--sp)) 0 calc(8px * var(--sp)); font-size:calc(10.5px * var(--fs)); font-weight:500; color:#4b5563; letter-spacing:.02em; }
+.ats-swiss .contact { font-size:calc(9.8px * var(--fs)); color:#4b5563; padding-bottom:calc(10px * var(--sp)); border-bottom:1px solid #d1d5db; }
+.ats-swiss .contact .ico { color:#374151; }
+.ats-swiss .section { margin-top:calc(16px * var(--sp)); }
+.ats-swiss .section-title { font-size:calc(10.5px * var(--fs)); letter-spacing:.14em; font-weight:700; color:#374151; border-bottom:1px solid #e5e7eb; padding-bottom:calc(4px * var(--sp)); margin-bottom:calc(8px * var(--sp)); }
+.ats-swiss .job-title { font-size:calc(11.4px * var(--fs)); font-weight:700; }
+.ats-swiss li { font-size:calc(9.8px * var(--fs)); line-height:1.44; }
+
+/* ---------- 05 · ATS Classic ---------- */
 .ats-classic { border-top:6px solid var(--accent); }
 
 /* ---------- 02 · ATS Modern ---------- */

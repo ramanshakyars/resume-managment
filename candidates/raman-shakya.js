@@ -178,7 +178,7 @@ ResumeBuilder.addCandidate({
       id: "fullstack-angular-python",
       label: "Full-Stack · Angular + Python",
       fileName: "Raman_Shakya_FullStack_Angular_Python_Resume",
-      template: "ats-classic",
+      template: "ats-jakes",
       focusTags: [],
       skills: ["frontend", "backend", "database", "devops", "testing", "ai"]
     },

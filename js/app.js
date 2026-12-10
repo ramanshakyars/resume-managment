@@ -3,11 +3,15 @@
   tabs (Resume, Cover Letter, Emails, Reason for Change, Answers, Tracker), and exports.
 */
 const TEMPLATES = {
-  "ats-classic": "01 · ATS Classic",
-  "ats-modern": "02 · ATS Modern",
-  "ats-executive": "03 · ATS Executive",
-  "ats-minimal": "04 · ATS Minimal (safest)",
-  "ats-compact": "05 · ATS Compact (1-page)"
+  "ats-jakes": "01 · Jake's Resume (LaTeX SWE ★)",
+  "ats-harvard": "02 · Harvard OCS Classic",
+  "ats-faangpath": "03 · FAANGPath Minimal",
+  "ats-swiss": "04 · Swiss Clean Minimal",
+  "ats-minimal": "05 · ATS Minimal (B&W)",
+  "ats-compact": "06 · ATS Compact (1-page)",
+  "ats-classic": "07 · ATS Classic (Blue)",
+  "ats-modern": "08 · ATS Modern (Teal)",
+  "ats-executive": "09 · ATS Executive (Serif)"
 };
 const CONTACT_MODES = {
   "icons": "Icons with embedded links",
