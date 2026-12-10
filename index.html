@@ -9,22 +9,37 @@
 </head>
 <body>
   <header class="app-header">
-    <div>
-      <p class="eyebrow">LOCAL RESUME STUDIO</p>
-      <h1 id="appHeading">Job Application Kit</h1>
+    <div class="brand-wrap">
+      <div class="brand-mark" aria-hidden="true">R</div>
+      <div>
+        <p class="eyebrow">LOCAL RESUME STUDIO</p>
+        <h1 id="appHeading">Job Application Kit</h1>
+      </div>
     </div>
-    <div class="toolbar">
-      <label class="field" id="candidateField"><span class="control-label">Candidate</span><select id="candidateSelect" aria-label="Candidate"></select></label>
-      <label class="field"><span class="control-label">Profile</span><select id="profileSelect" aria-label="Resume profile"></select></label>
-      <label class="field"><span class="control-label">Template</span><select id="templateSelect" aria-label="Resume template"></select></label>
-      <label class="field"><span class="control-label">Links</span><select id="contactSelect" aria-label="How to show links"></select></label>
+    <div class="header-right">
+      <div class="theme-picker" aria-label="App theme color">
+        <span class="theme-label">Theme</span>
+        <div id="themeSwatches" class="swatches"></div>
+        <label class="swatch-custom" title="Pick any custom color">
+          <input id="customThemeColor" type="color" value="#1d4ed8" aria-label="Custom theme color">
+        </label>
+      </div>
       <div class="buttons">
-        <button class="btn btn-secondary" id="downloadText" title="Plain text for portals that ask you to paste a resume">TXT</button>
-        <button class="btn btn-secondary" id="downloadHtml">HTML</button>
+        <button class="btn btn-ghost" id="downloadText" title="Plain text for portals that ask you to paste a resume">TXT</button>
+        <button class="btn btn-ghost" id="downloadHtml">HTML</button>
         <button class="btn btn-primary" id="printResume">Download PDF</button>
       </div>
     </div>
   </header>
+
+  <div class="control-bar">
+    <div class="control-bar-inner">
+      <label class="field" id="candidateField"><span class="control-label">Candidate</span><select id="candidateSelect" aria-label="Candidate"></select></label>
+      <label class="field"><span class="control-label">Profile</span><select id="profileSelect" aria-label="Resume profile"></select></label>
+      <label class="field"><span class="control-label">All Templates</span><select id="templateSelect" aria-label="Resume template"></select></label>
+      <label class="field"><span class="control-label">Links</span><select id="contactSelect" aria-label="How to show links"></select></label>
+    </div>
+  </div>
 
   <main class="workspace">
     <aside class="tips-panel">
@@ -107,12 +122,18 @@
       </div>
 
       <div class="pane active" data-pane="resume">
-        <div class="pane-actions">
-          <button class="btn-sm" id="toggleEditMode">Edit on page</button>
-          <button class="btn-sm" id="resetLiveEdit" hidden>Reset to file</button>
-          <span class="small" id="editHint">Click “Edit on page” to tweak any text for this application before downloading PDF.</span>
+        <div class="quick-bar">
+          <div class="quick-templates-wrap">
+            <span class="mini-tag">Best for this profile</span>
+            <div id="quickTemplates" class="quick-pills"></div>
+          </div>
+          <div class="quick-edit-wrap">
+            <button class="btn-sm" id="toggleEditMode">Edit on page</button>
+            <button class="btn-sm" id="resetLiveEdit" hidden>Reset to file</button>
+          </div>
         </div>
-        <article id="resume" class="resume ats-classic"></article>
+        <p class="edit-hint" id="editHint" hidden></p>
+        <article id="resume" class="resume ats-jakes"></article>
       </div>
       <div class="pane" data-pane="letter">
         <div class="pane-actions"><button class="btn-sm" data-copy-el="coverLetter">Copy text</button><span class="small">Highlighted fields come from “Job you're applying to”.</span></div>

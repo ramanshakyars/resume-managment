@@ -179,6 +179,7 @@ ResumeBuilder.addCandidate({
       label: "Full-Stack · Angular + Python",
       fileName: "Raman_Shakya_FullStack_Angular_Python_Resume",
       template: "ats-jakes",
+      recommendedTemplates: ["ats-jakes", "ats-faangpath", "ats-classic"],
       focusTags: [],
       skills: ["frontend", "backend", "database", "devops", "testing", "ai"]
     },
@@ -186,7 +187,8 @@ ResumeBuilder.addCandidate({
       id: "angular-frontend",
       label: "Angular Frontend Engineer",
       fileName: "Raman_Shakya_Angular_Frontend_Resume",
-      template: "ats-modern",
+      template: "ats-swiss",
+      recommendedTemplates: ["ats-swiss", "ats-jakes", "ats-modern"],
       headline: "SENIOR ANGULAR DEVELOPER | TYPESCRIPT | RXJS | SIGNALS | NX MONOREPO",
       summary: [
         "Frontend-focused Software Engineer with 4 years of experience building enterprise Angular applications. Strong expertise in Angular, TypeScript, RxJS, Angular Signals, standalone components, reactive forms, lazy loading, and reusable component libraries inside Nx monorepos.",
@@ -216,7 +218,8 @@ ResumeBuilder.addCandidate({
       id: "fullstack-java-spring",
       label: "Full-Stack · Angular + Java Spring Boot",
       fileName: "Raman_Shakya_FullStack_Java_Spring_Resume",
-      template: "ats-executive",
+      template: "ats-harvard",
+      recommendedTemplates: ["ats-harvard", "ats-jakes", "ats-executive"],
       headline: "FULL-STACK JAVA DEVELOPER | SPRING BOOT | ANGULAR | REACT | AWS",
       summary: [
         "Full-Stack Software Engineer with 4 years of experience delivering enterprise web applications with Angular and React frontends and Java Spring Boot, Hibernate/JPA, and Node.js backends. Experienced in REST API design and integration, JWT/OAuth 2.0 security, role-based access, and multi-tenant data models.",
@@ -241,7 +244,8 @@ ResumeBuilder.addCandidate({
       id: "python-backend",
       label: "Python Backend / Full-Stack",
       fileName: "Raman_Shakya_Python_Backend_Resume",
-      template: "ats-minimal",
+      template: "ats-faangpath",
+      recommendedTemplates: ["ats-faangpath", "ats-jakes", "ats-minimal"],
       headline: "PYTHON BACKEND ENGINEER | FLASK | SQLALCHEMY | POSTGRESQL | REDIS | DOCKER",
       summary: [
         "Software Engineer with 4 years of experience building API-driven enterprise applications. Currently contributing to backend services of a large-scale EdTech platform using Python, Flask, SQLAlchemy, Marshmallow, PostgreSQL, Redis, and Celery, alongside Angular frontends.",
@@ -271,6 +275,7 @@ ResumeBuilder.addCandidate({
       label: "DevOps / Cloud-Focused Engineer",
       fileName: "Raman_Shakya_DevOps_Cloud_Resume",
       template: "ats-compact",
+      recommendedTemplates: ["ats-compact", "ats-faangpath", "ats-jakes"],
       headline: "SOFTWARE ENGINEER — DEVOPS & CLOUD | DOCKER | CI/CD | AWS | LINUX | NGINX",
       summary: [
         "Software Engineer with 4 years of experience building and shipping enterprise web applications, with strong hands-on ownership of containerization, CI/CD pipelines, cloud deployment, and production support.",

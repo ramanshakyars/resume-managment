@@ -13,6 +13,56 @@ const TEMPLATES = {
   "ats-modern": "08 · ATS Modern (Teal)",
   "ats-executive": "09 · ATS Executive (Serif)"
 };
+const TEMPLATE_SHORT = {
+  "ats-jakes": "Jake's Resume",
+  "ats-harvard": "Harvard OCS",
+  "ats-faangpath": "FAANGPath",
+  "ats-swiss": "Swiss Minimal",
+  "ats-minimal": "ATS Minimal",
+  "ats-compact": "ATS Compact",
+  "ats-classic": "ATS Classic",
+  "ats-modern": "ATS Modern",
+  "ats-executive": "ATS Executive"
+};
+
+const THEME_PRESETS = [
+  { name: "Indigo", hex: "#1d4ed8", dark: "#0f172a", mid: "#1e293b", tint: "#eff6ff", border: "#bfdbfe" },
+  { name: "Emerald", hex: "#0f766e", dark: "#0b2523", mid: "#133a37", tint: "#ecfdf5", border: "#a7f3d0" },
+  { name: "Violet", hex: "#6d28d9", dark: "#1b1033", mid: "#2d1a54", tint: "#f5f3ff", border: "#ddd6fe" },
+  { name: "Charcoal", hex: "#334155", dark: "#0f172a", mid: "#1e293b", tint: "#f1f5f9", border: "#cbd5e1" },
+  { name: "Crimson", hex: "#be123c", dark: "#2b0c16", mid: "#4c1324", tint: "#fff1f2", border: "#fecdd3" },
+  { name: "Ocean", hex: "#0369a1", dark: "#0a2233", mid: "#103752", tint: "#f0f9ff", border: "#bae6fd" }
+];
+
+function applyAppTheme(hex) {
+  const root = document.documentElement;
+  const preset = THEME_PRESETS.find(p => p.hex.toLowerCase() === String(hex).toLowerCase());
+  root.style.setProperty("--brand", hex);
+  root.style.setProperty("--brand-dark", preset ? preset.dark : `color-mix(in srgb, ${hex} 26%, #090d16)`);
+  root.style.setProperty("--brand-mid", preset ? preset.mid : `color-mix(in srgb, ${hex} 42%, #111827)`);
+  root.style.setProperty("--brand-tint", preset ? preset.tint : `color-mix(in srgb, ${hex} 10%, white)`);
+  root.style.setProperty("--brand-border", preset ? preset.border : `color-mix(in srgb, ${hex} 30%, white)`);
+  document.querySelectorAll(".swatch").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.hex.toLowerCase() === String(hex).toLowerCase());
+  });
+  if ($("customThemeColor")) $("customThemeColor").value = hex;
+  store.set("themeColor", hex);
+}
+
+function initThemePicker() {
+  const wrap = $("themeSwatches");
+  if (!wrap) return;
+  wrap.innerHTML = THEME_PRESETS.map(p =>
+    `<button type="button" class="swatch" data-hex="${p.hex}" title="${p.name}" style="background:${p.hex}" aria-label="${p.name} theme"></button>`
+  ).join("");
+  wrap.addEventListener("click", e => {
+    const btn = e.target.closest(".swatch");
+    if (btn) applyAppTheme(btn.dataset.hex);
+  });
+  $("customThemeColor").addEventListener("input", e => applyAppTheme(e.target.value));
+  applyAppTheme(store.get("themeColor", THEME_PRESETS[0].hex));
+}
+
 const CONTACT_MODES = {
   "icons": "Icons with embedded links",
   "icon-label": "Icon + label",
@@ -243,9 +293,18 @@ function setEditMode(on) {
   $("toggleEditMode").textContent = on ? "Done editing" : "Edit on page";
   $("toggleEditMode").classList.toggle("primary", on);
   $("resetLiveEdit").hidden = !on;
-  $("editHint").textContent = on
-    ? "Editing live — click anywhere on the resume to tweak text. Print PDF saves your edits; Reset restores from file."
-    : "Click “Edit on page” to tweak any text for this application before downloading PDF.";
+  $("editHint").hidden = !on;
+  $("editHint").textContent = "Editing live — click anywhere on the resume to tweak text for this company. Download PDF prints your edits; Reset restores from file.";
+}
+
+function renderQuickTemplates(profile) {
+  const wrap = $("quickTemplates");
+  if (!wrap) return;
+  const picks = (profile.recommendedTemplates?.length ? profile.recommendedTemplates : ["ats-jakes", "ats-faangpath", "ats-harvard"])
+    .filter(k => TEMPLATES[k]);
+  wrap.innerHTML = picks.map(key =>
+    `<button type="button" class="quick-pill${state.template === key ? " active" : ""}" data-quick-tpl="${key}">${escapeHtml(TEMPLATE_SHORT[key] || key)}</button>`
+  ).join("");
 }
 
 function render() {
@@ -274,6 +333,7 @@ function render() {
 
   $("templateName").textContent = `${profile.label} · ${TEMPLATES[state.template]}`;
   $("iconWarning").hidden = state.contactMode !== "icons";
+  renderQuickTemplates(profile);
   applyFormatting();
   renderAudit(resolved);
   runAtsCheck();
@@ -433,6 +493,7 @@ async function init() {
     return;
   }
 
+  initThemePicker();
   fillSelect($("candidateSelect"), ResumeBuilder.candidates.map(c => [c.id, c.displayName]), null);
   fillSelect($("templateSelect"), Object.entries(TEMPLATES), "ats-classic");
   fillSelect($("contactSelect"), Object.entries(CONTACT_MODES), state.contactMode);
@@ -634,6 +695,8 @@ async function init() {
     $("candidateSelect").value = cand.id;
     document.title = `${cand.displayName} | Resume Studio`;
     $("appHeading").textContent = `${cand.displayName} — Job Application Kit`;
+    const mark = document.querySelector(".brand-mark");
+    if (mark) mark.textContent = (cand.displayName || "R").trim().charAt(0).toUpperCase();
 
     // Load candidate-scoped state
     state.format = { fontSize: 100, spacing: 1, font: "", ...cStore.get("format", {}) };
@@ -685,6 +748,16 @@ async function init() {
   });
   $("templateSelect").addEventListener("change", e => {
     state.template = e.target.value;
+    const saved = cStore.get("templateByProfile", {});
+    saved[currentProfile().id] = state.template;
+    cStore.set("templateByProfile", saved);
+    render();
+  });
+  $("quickTemplates").addEventListener("click", e => {
+    const btn = e.target.closest("[data-quick-tpl]");
+    if (!btn) return;
+    state.template = btn.dataset.quickTpl;
+    $("templateSelect").value = state.template;
     const saved = cStore.get("templateByProfile", {});
     saved[currentProfile().id] = state.template;
     cStore.set("templateByProfile", saved);

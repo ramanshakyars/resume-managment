@@ -114,7 +114,8 @@ ResumeBuilder.addCandidate({
       id: "default-profile",
       label: "Primary Role",
       fileName: "Your_Name_Primary_Resume",
-      template: "ats-classic",
+      template: "ats-jakes",
+      recommendedTemplates: ["ats-jakes", "ats-faangpath", "ats-swiss"],
       focusTags: [],
       skills: ["primary", "secondary"]
     }
