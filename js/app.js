@@ -346,6 +346,7 @@ function setTab(tab) {
   document.body.dataset.tab = tab;
   document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
   document.querySelectorAll("[data-pane]").forEach(p => p.classList.toggle("active", p.dataset.pane === tab));
+  if ($("headerGuideBtn")) $("headerGuideBtn").classList.toggle("is-active", tab === "guide");
   $("printResume").textContent = tab === "letter" ? "Download Letter PDF" : "Download PDF";
   updatePageEstimate();
 }
@@ -481,6 +482,7 @@ function fileBase() {
 }
 
 async function init() {
+  // Load candidate files from candidates/index.js
   for (const file of ResumeBuilder.candidateFiles) {
     const before = ResumeBuilder.candidates.length;
     await loadScript(`candidates/${file}`);
@@ -488,13 +490,20 @@ async function init() {
       ResumeBuilder.candidates[ResumeBuilder.candidates.length - 1].fileName = file;
     }
   }
+  // Load any uploaded candidate files saved in browser localStorage
+  const loadUploaded = () => store.get("uploadedCandidates", []);
+  for (const u of loadUploaded()) ResumeBuilder.addCandidate({ ...u, uploaded: true }, true);
+
   if (!ResumeBuilder.candidates.length) {
     $("resume").innerHTML = "<p>No candidate files loaded. Check <code>candidates/index.js</code>.</p>";
     return;
   }
 
+  const refreshCandidateDropdown = () => {
+    fillSelect($("candidateSelect"), ResumeBuilder.candidates.map(c => [c.id, c.uploaded ? `${c.displayName} (uploaded)` : c.displayName]), state.candidateId);
+  };
   initThemePicker();
-  fillSelect($("candidateSelect"), ResumeBuilder.candidates.map(c => [c.id, c.displayName]), null);
+  refreshCandidateDropdown();
   fillSelect($("templateSelect"), Object.entries(TEMPLATES), "ats-classic");
   fillSelect($("contactSelect"), Object.entries(CONTACT_MODES), state.contactMode);
   $("jdInput").value = store.get("jd", "");
@@ -716,9 +725,38 @@ async function init() {
       render();
     }
 
-    $("guidePane").innerHTML = renderGuideHtml(cand);
+    $("guidePane").innerHTML = renderGuideHtml(cand, loadUploaded());
     initMailer();
     renderTracker();
+  }
+
+  async function handleCandidateUpload(file) {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = parseCandidateFileText(text, file.name);
+      const list = loadUploaded().filter(u => u.id !== parsed.id);
+      list.unshift(parsed);
+      store.set("uploadedCandidates", list);
+      ResumeBuilder.addCandidate(parsed, true);
+      state.candidateId = parsed.id;
+      refreshCandidateDropdown();
+      selectCandidate(parsed.id);
+      setTab("resume");
+      closeWelcome();
+      showToast(`Saved & loaded ${parsed.displayName} (${parsed.profiles.length} profile${parsed.profiles.length > 1 ? "s" : ""})`);
+    } catch (err) {
+      showToast(err.message || "Invalid candidate file");
+      alert(err.message || "Could not parse candidate file.");
+    }
+  }
+
+  function openWelcome() {
+    $("welcomeModal").hidden = false;
+  }
+  function closeWelcome() {
+    $("welcomeModal").hidden = true;
+    store.set("onboarded", true);
   }
 
   const startCand = params.get("candidate") || store.get("candidate", null);
@@ -726,10 +764,61 @@ async function init() {
   selectCandidate(initialCand, params.get("profile"), params.get("template"));
   setTab(params.get("tab") || state.tab || "resume");
 
+  // Show welcome modal on first visit (unless deep-linked with ?candidate= or ?profile=)
+  if (!store.get("onboarded", false) && !params.get("candidate") && !params.get("profile")) {
+    openWelcome();
+  }
+
+  // Header ? Guide link
+  $("headerGuideBtn").addEventListener("click", () => setTab("guide"));
+
+  // Welcome modal actions
+  $("closeWelcomeBtn").addEventListener("click", closeWelcome);
+  $("welcomeContinueBtn").addEventListener("click", closeWelcome);
+  $("welcomeModal").addEventListener("click", e => { if (e.target === $("welcomeModal")) closeWelcome(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("welcomeModal").hidden) closeWelcome(); });
+  $("welcomeCopyPrompt").addEventListener("click", () => copyText(getAiPromptText()));
+  $("welcomeDownloadTpl").addEventListener("click", () => {
+    download("candidate-template.json", JSON.stringify(CANDIDATE_JSON_TEMPLATE, null, 2), "application/json");
+    showToast("Downloaded candidate-template.json");
+  });
+  $("welcomeUploadInput").addEventListener("change", e => {
+    handleCandidateUpload(e.target.files[0]);
+    e.target.value = "";
+  });
+
   $("candidateSelect").addEventListener("change", e => selectCandidate(e.target.value));
+  $("guidePane").addEventListener("change", e => {
+    if (e.target.id === "guideUploadInput") {
+      handleCandidateUpload(e.target.files[0]);
+      e.target.value = "";
+    }
+  });
   $("guidePane").addEventListener("click", e => {
     const cand = currentCandidate();
     if (!cand) return;
+    if (e.target.id === "openWelcomeAgain") return openWelcome();
+    if (e.target.id === "downloadJsonTemplate") {
+      download("candidate-template.json", JSON.stringify(CANDIDATE_JSON_TEMPLATE, null, 2), "application/json");
+      return showToast("Downloaded candidate-template.json");
+    }
+    const useId = e.target.closest("[data-use-uploaded]")?.dataset.useUploaded;
+    if (useId) {
+      selectCandidate(useId);
+      setTab("resume");
+      return showToast(`Switched to ${currentCandidate().displayName}`);
+    }
+    const delId = e.target.closest("[data-del-uploaded]")?.dataset.delUploaded;
+    if (delId) {
+      const remaining = loadUploaded().filter(u => u.id !== delId);
+      store.set("uploadedCandidates", remaining);
+      ResumeBuilder.removeCandidate(delId);
+      const nextId = ResumeBuilder.candidates[0]?.id;
+      state.candidateId = nextId;
+      refreshCandidateDropdown();
+      if (nextId) selectCandidate(nextId);
+      return showToast("Deleted uploaded candidate");
+    }
     const clean = { id: cand.id, displayName: cand.displayName, master: cand.master, profiles: cand.profiles };
     if (e.target.id === "exportCandidateJs") {
       const js = `ResumeBuilder.addCandidate(${JSON.stringify(clean, null, 2)});\n`;

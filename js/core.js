@@ -7,16 +7,25 @@ window.ResumeBuilder = {
   candidateFiles: [],
   master: null,
   profiles: [],
-  addCandidate(candidate) {
+  addCandidate(candidate, replace = false) {
     if (!candidate || !candidate.id || !candidate.master) return console.warn("Candidate skipped: missing id or master", candidate);
-    if (this.candidates.some(c => c.id === candidate.id)) return console.warn(`Duplicate candidate id "${candidate.id}" skipped`);
-    this.candidates.push({
+    const entry = {
       id: candidate.id,
       displayName: candidate.displayName || candidate.master.name || candidate.id,
-      fileName: candidate._fileName || `${candidate.id}.js`,
+      fileName: candidate.fileName || candidate._fileName || `${candidate.id}.js`,
+      uploaded: Boolean(candidate.uploaded),
       master: candidate.master,
       profiles: candidate.profiles?.length ? candidate.profiles : [{ id: "default", label: "Default Resume", focusTags: [] }]
-    });
+    };
+    const idx = this.candidates.findIndex(c => c.id === candidate.id);
+    if (idx >= 0) {
+      if (replace) this.candidates[idx] = entry;
+      return;
+    }
+    this.candidates.push(entry);
+  },
+  removeCandidate(id) {
+    this.candidates = this.candidates.filter(c => c.id !== id);
   },
   useCandidate(id) {
     const found = this.candidates.find(c => c.id === id) || this.candidates[0];

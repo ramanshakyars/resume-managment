@@ -25,6 +25,7 @@
         </label>
       </div>
       <div class="buttons">
+        <button class="btn btn-ghost" id="headerGuideBtn" title="How to use & upload your resume file">? Guide</button>
         <button class="btn btn-ghost" id="downloadText" title="Plain text for portals that ask you to paste a resume">TXT</button>
         <button class="btn btn-ghost" id="downloadHtml">HTML</button>
         <button class="btn btn-primary" id="printResume">Download PDF</button>
@@ -100,7 +101,7 @@
       <div class="note warn" id="iconWarning" hidden>
         <strong>Icon-only links:</strong> they stay clickable in the PDF, but some ATS parsers only read visible text. For portal uploads switch <em>Links</em> to “Icon + URL” or “Plain text”.
       </div>
-      <p class="small">Edit ONLY your file in <code>candidates/</code>. See the <strong>How to Use</strong> tab for the AI prompt &amp; friend setup.</p>
+      <p class="small">Need to add your resume or a friend’s? Click <strong>? Guide</strong> in the top header to upload a JSON/JS file or copy the AI prompt.</p>
     </aside>
 
     <section class="preview-area" aria-label="Documents">
@@ -114,7 +115,6 @@
         <button role="tab" data-tab="prep">Interview Prep</button>
         <button role="tab" data-tab="mailer">Send Emails</button>
         <button role="tab" data-tab="tracker">Tracker <span id="trackerCount" class="badge"></span></button>
-        <button role="tab" data-tab="guide">How to Use</button>
       </nav>
       <div class="preview-topline">
         <span id="pageInfo">LIVE PREVIEW · <span id="pageEstimate"></span></span>
@@ -150,6 +150,48 @@
     </section>
   </main>
   <div id="toast" role="status" aria-live="polite"></div>
+
+  <div id="welcomeModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <p class="modal-eyebrow">WELCOME TO LOCAL RESUME STUDIO</p>
+          <h2 id="welcomeTitle">Set up your resume in 60 seconds using AI</h2>
+        </div>
+        <button type="button" class="btn-sm" id="closeWelcomeBtn" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-lead">Everything in this app (all your resumes, cover letters, HR answers, and emails) runs from <strong>one simple JSON/JS file</strong> stored locally in your browser. No account or backend needed.</p>
+      <div class="modal-steps">
+        <div class="m-step">
+          <span class="m-num">1</span>
+          <div>
+            <strong>Copy our AI Prompt</strong>
+            <p>Give your existing resume (PDF/Word/text) + this prompt to <strong>ChatGPT, Claude, Codex, or Gemini</strong>. It will generate your ready-to-use <code>your-name.json</code> file with 5 role profiles, HR details, and STAR stories.</p>
+          </div>
+        </div>
+        <div class="m-step">
+          <span class="m-num">2</span>
+          <div>
+            <strong>Upload &amp; Save inside the app</strong>
+            <p>Upload the generated <code>.json</code> (or <code>.js</code>) file below. It saves directly inside your browser so your resume, cover letters, and emails update immediately.</p>
+          </div>
+        </div>
+        <div class="m-step">
+          <span class="m-num">3</span>
+          <div>
+            <strong>Tailor &amp; Download ATS PDFs</strong>
+            <p>Switch between 9 minimal ATS templates (Jake’s Resume, Harvard, FAANGPath, Swiss), check JD keywords, and export clean PDFs.</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-sm primary" id="welcomeCopyPrompt">Copy AI Prompt</button>
+        <button type="button" class="btn-sm" id="welcomeDownloadTpl">Download Template (.json)</button>
+        <label class="btn-sm link-btn file-btn">Upload My File (.json / .js)<input id="welcomeUploadInput" type="file" accept=".json,.js" hidden></label>
+        <button type="button" class="btn-sm" id="welcomeContinueBtn">Continue with current profile →</button>
+      </div>
+    </div>
+  </div>
 
   <script src="js/core.js"></script>
   <script src="candidates/index.js"></script>

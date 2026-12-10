@@ -427,80 +427,250 @@ function auditResume(resolved, resumeText, pages, contactMode) {
   return { issues, problems };
 }
 
-/* ---------- How to Use & AI Setup Guide ---------- */
-function renderGuideHtml(candidate) {
-  const activeFile = `candidates/${candidate.fileName || `${candidate.id}.js`}`;
-  const aiPrompt = [
-    `I am using a local Resume & Job Application Studio where ALL of a candidate's data lives in ONE JavaScript file.`,
-    ``,
-    `Attached / pasted below:`,
-    `1. My current resume`,
-    `2. The template file: candidates/_template.js`,
-    ``,
-    `Please generate a complete, ready-to-save file named \`candidates/<my-name>.js\` wrapped in \`ResumeBuilder.addCandidate({ ... })\` following the EXACT schema of \`candidates/_template.js\`:`,
-    `- Fill \`master\` with 100% of my real experience, skills (grouped with keys), education, links, and HR details (current location, current CTC, expected CTC, notice period, relocation, relevant experience, degrees).`,
-    `- Tag role-specific experience bullets with clean tags (e.g. frontend, backend, fullstack, devops, cloud, data, etc.) so profiles can filter them automatically.`,
-    `- Write 3–4 realistic STAR stories in \`master.application.starStories\` based only on my real projects.`,
-    `- Create 5 tailored profiles inside \`profiles: [ ... ]\` for the top 5 roles I should apply to, each with its own headline, summary, focusTags, skill order, and \`application.targetRole / keyHighlight / careerGoal\`.`,
-    `- Do NOT invent fake companies, metrics, or skills that are not in my resume. Return only valid JavaScript code I can save directly.`
-  ].join("\n");
+/* ---------- Candidate JSON Schema, AI Prompt & File Parser ---------- */
+const CANDIDATE_JSON_TEMPLATE = {
+  id: "your-name",
+  displayName: "Your Full Name",
+  master: {
+    name: "YOUR FULL NAME",
+    headline: "SOFTWARE ENGINEER | SKILL 1 | SKILL 2 | SKILL 3",
+    contact: {
+      location: "City, Country",
+      phone: "+91 9876543210",
+      email: "you@example.com",
+      links: [
+        { type: "linkedin", label: "LinkedIn", url: "https://linkedin.com/in/your-handle" },
+        { type: "github", label: "GitHub", url: "https://github.com/your-handle" },
+        { type: "portfolio", label: "Portfolio", url: "https://your-portfolio.com" }
+      ]
+    },
+    summary: [
+      "Paragraph 1: Who you are, years of experience, core stack, and impact.",
+      "Paragraph 2: Architecture strengths, domains, and delivery highlights."
+    ],
+    skills: [
+      { key: "frontend", label: "Frontend", items: "React, Angular, TypeScript, HTML5, CSS3" },
+      { key: "backend", label: "Backend", items: "Node.js, Python, Java, REST APIs, PostgreSQL" },
+      { key: "devops", label: "Cloud & DevOps", items: "Docker, AWS, CI/CD, Linux" }
+    ],
+    experience: [
+      {
+        id: "current-job",
+        role: "Software Engineer",
+        company: "Company Name · City / Remote",
+        date: "Month Year – Present",
+        project: "Main Product Name",
+        stack: "Tech 1, Tech 2, Tech 3",
+        groups: [
+          {
+            title: "Core Engineering",
+            bullets: [
+              "Plain string bullets appear in ALL profiles.",
+              { text: "Tagged bullets appear when a profile's focusTags match.", tags: ["frontend", "fullstack"] }
+            ]
+          }
+        ]
+      }
+    ],
+    projects: [],
+    certifications: [],
+    education: [
+      { degree: "B.Tech / BCA / MCA", school: "University Name", date: "2020 – 2024" }
+    ],
+    strengths: "Strength 1 · Strength 2 · Strength 3",
+    application: {
+      yearsExperience: "4",
+      relevantExperience: "4 years",
+      currentRole: "Software Engineer",
+      currentCompany: "Company Name",
+      currentLocation: "City",
+      readyToRelocate: "Yes",
+      noticePeriod: "30 days",
+      preferredLocations: "Noida, Bengaluru, Remote",
+      workMode: "Remote / Hybrid / Onsite",
+      currentCtc: "X LPA",
+      expectedCtc: "Y LPA",
+      educationSummary: "BCA, MCA",
+      targetRole: "Full-Stack Software Engineer",
+      keyHighlight: "1–2 sentence proof point summarizing your strongest work.",
+      careerGoal: "take on larger product scale and technical ownership with a strong engineering team",
+      reasonForChange: {
+        shortCall: "I've had great hands-on exposure over the last {relevantExp}, and I'm now looking for broader product scale where I can {careerGoal}.",
+        interview: "In my current role I've progressed to owning key modules end-to-end. I'm now looking for my next step where I can {careerGoal}.",
+        portalOneLiner: "Seeking stronger product scale and long-term growth aligned with my {targetRole} experience."
+      },
+      starStories: [
+        {
+          title: "Key Project Story",
+          tags: ["frontend", "fullstack"],
+          situation: "What problem existed?",
+          task: "What were you responsible for?",
+          action: "What did you design and build?",
+          result: "What measurable outcome did it achieve?"
+        }
+      ]
+    }
+  },
+  profiles: [
+    {
+      id: "primary-role",
+      label: "Primary Role",
+      fileName: "Your_Name_Primary_Resume",
+      template: "ats-jakes",
+      recommendedTemplates: ["ats-jakes", "ats-faangpath", "ats-swiss"],
+      focusTags: [],
+      skills: ["frontend", "backend", "devops"]
+    }
+  ]
+};
 
-  const registerSnippet = `ResumeBuilder.candidateFiles = [\n  "${candidate.fileName || `${candidate.id}.js`}",\n  "friend-name.js"   // <-- add your friend's file here\n];`;
+function getAiPromptText() {
+  return [
+    `I am using Local Resume Studio where ALL of my resume data, multiple role profiles, cover letters, HR answers, and STAR stories are loaded from ONE JSON file.`,
+    ``,
+    `Below / attached is my existing resume.`,
+    `Please convert my resume into a valid, ready-to-upload JSON file following this EXACT structure:`,
+    ``,
+    JSON.stringify(CANDIDATE_JSON_TEMPLATE, null, 2),
+    ``,
+    `Instructions:`,
+    `1. Fill \`master\` with 100% of my real contact details, summary, skill groups (with short keys), experience, education, and HR details inside \`master.application\`.`,
+    `2. Tag role-specific experience bullets with clean lowercase tags (e.g. "frontend", "backend", "fullstack", "devops", "cloud", "data") so profiles can filter them automatically.`,
+    `3. Write 3–4 STAR stories in \`master.application.starStories\` based strictly on my real projects.`,
+    `4. Create 5 tailored profiles inside \`profiles: [ ... ]\` for the top 5 roles I should target. Each profile can pick \`template\` and 3 \`recommendedTemplates\` from: "ats-jakes", "ats-harvard", "ats-faangpath", "ats-swiss", "ats-minimal", "ats-compact", "ats-classic", "ats-modern", "ats-executive".`,
+    `5. Do NOT invent fake companies, metrics, or skills. Output ONLY valid JSON (no markdown commentary outside the JSON) so I can save it as \`my-resume.json\` and upload it directly into the app.`
+  ].join("\n");
+}
+
+function parseCandidateFileText(text, fileName = "uploaded.json") {
+  const raw = String(text || "").trim();
+  if (!raw) throw new Error("File is empty.");
+  let data = null;
+
+  // 1. Try strict JSON first (also strips ```json ... ``` fences if pasted from AI)
+  const unfenced = raw.replace(/^```(?:json|javascript|js)?\s*/i, "").replace(/\s*```$/i, "").trim();
+  try {
+    data = JSON.parse(unfenced);
+  } catch {
+    // 2. Try ResumeBuilder.addCandidate({ ... }) JS format
+    try {
+      let captured = null;
+      const sandbox = { addCandidate(obj) { captured = obj; } };
+      new Function("ResumeBuilder", unfenced)(sandbox);
+      data = captured;
+    } catch (e) {
+      throw new Error("Could not parse file. Upload a valid .json file or a candidates/*.js file.");
+    }
+  }
+
+  if (!data || typeof data !== "object") throw new Error("Invalid candidate data object.");
+  // Support uploading either full { id, displayName, master, profiles } OR bare master object
+  if (!data.master && data.name && data.experience) {
+    data = { master: data, profiles: data.profiles || [] };
+  }
+  if (!data.master || !data.master.name) {
+    throw new Error('Missing required "master.name" field. Check the JSON format in the How to Use tab.');
+  }
+
+  const baseName = data.displayName || titleCaseName(data.master.name);
+  const slug = String(data.id || baseName).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `candidate-${Date.now()}`;
+  const profiles = Array.isArray(data.profiles) && data.profiles.length
+    ? data.profiles
+    : [{ id: "default", label: "Primary Resume", template: "ats-jakes", recommendedTemplates: ["ats-jakes", "ats-faangpath", "ats-swiss"], focusTags: [] }];
+
+  return {
+    id: slug,
+    displayName: baseName,
+    fileName,
+    uploaded: true,
+    master: data.master,
+    profiles
+  };
+}
+
+/* ---------- How to Use & AI Setup Guide ---------- */
+function renderGuideHtml(candidate, uploadedList = []) {
+  const activeFile = candidate.uploaded
+    ? `${candidate.fileName || `${candidate.id}.json`} (saved in browser)`
+    : `candidates/${candidate.fileName || `${candidate.id}.js`}`;
+
+  const schemaStr = JSON.stringify(CANDIDATE_JSON_TEMPLATE, null, 2);
+  const aiPrompt = getAiPromptText();
+
+  const uploadedRows = uploadedList.length
+    ? uploadedList.map(u => `
+      <div class="qa-row">
+        <div>
+          <strong>${escapeHtml(u.displayName)}</strong>
+          <div class="qa-val small">${escapeHtml(u.fileName || `${u.id}.json`)} · ${u.profiles.length} profile${u.profiles.length > 1 ? "s" : ""}</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-sm primary" data-use-uploaded="${escapeHtml(u.id)}">Open</button>
+          <button class="btn-sm danger" data-del-uploaded="${escapeHtml(u.id)}">Delete</button>
+        </div>
+      </div>`).join("")
+    : '<p class="small" style="margin:6px 0 0">No uploaded candidate files saved yet. Upload a <code>.json</code> or <code>.js</code> file above to save it here.</p>';
 
   return `
     <article class="card">
       <div class="card-head">
         <div>
-          <h3>One-File Setup — Edit Only 1 File</h3>
-          <p class="card-sub">Every detail for <strong>${escapeHtml(candidate.displayName)}</strong> (resume, all ${candidate.profiles.length} profiles, cover letter, emails, HR details, STAR stories) is controlled from one file.</p>
+          <h3>1. Upload &amp; Save Your Candidate File (No Code Editor Needed)</h3>
+          <p class="card-sub">Upload a <code>.json</code> or <code>.js</code> candidate file to save it directly inside this browser. You can upload multiple files for yourself or friends.</p>
         </div>
         <div class="card-actions">
-          <button class="btn-sm primary" id="exportCandidateJs">Export ${escapeHtml(candidate.id)}.js</button>
-          <button class="btn-sm" id="exportCandidateJson">Export JSON</button>
+          <button class="btn-sm" id="openWelcomeAgain">Open Welcome Guide</button>
+          <label class="btn-sm primary file-btn">Upload &amp; Save File (.json / .js)<input id="guideUploadInput" type="file" accept=".json,.js" hidden></label>
         </div>
       </div>
-      <div class="qa-list">
+      <div class="qa-list" style="margin-bottom:10px">
         <div class="qa-row">
-          <div><strong>Active candidate file (edit this file only)</strong><div class="qa-val"><code>${escapeHtml(activeFile)}</code></div></div>
-          <button class="btn-sm" data-copy-text="${escapeHtml(activeFile)}">Copy path</button>
-        </div>
-        <div class="qa-row">
-          <div><strong>Blank template for a friend / new candidate</strong><div class="qa-val"><code>candidates/_template.js</code></div></div>
-          <button class="btn-sm" data-copy-text="candidates/_template.js">Copy path</button>
-        </div>
-        <div class="qa-row">
-          <div><strong>Register multiple people (Candidate dropdown)</strong><div class="qa-val"><code>candidates/index.js</code></div></div>
-          <button class="btn-sm" data-copy-text="candidates/index.js">Copy path</button>
+          <div><strong>Currently active</strong><div class="qa-val"><code>${escapeHtml(activeFile)}</code></div></div>
+          <div class="card-actions">
+            <button class="btn-sm" id="exportCandidateJson">Download .json</button>
+            <button class="btn-sm" id="exportCandidateJs">Download .js</button>
+          </div>
         </div>
       </div>
+      <div class="chip-label">Saved in this browser (${uploadedList.length})</div>
+      <div class="qa-list">${uploadedRows}</div>
     </article>
 
     <article class="card">
       <div class="card-head">
         <div>
-          <h3>Use ChatGPT / Claude / Codex / Gemini to Fill Your File in 30 Seconds</h3>
-          <p class="card-sub">Copy this prompt, attach your existing resume + <code>candidates/_template.js</code>, and save the generated code as <code>candidates/your-name.js</code>.</p>
+          <h3>2. Prepare Your File in 30 Seconds Using AI (ChatGPT / Claude / Codex / Gemini)</h3>
+          <p class="card-sub">Copy the prompt below, paste/attach your existing resume in any AI chat or coding agent, save the output as <code>my-resume.json</code>, and upload it in Step 1.</p>
         </div>
       </div>
-      ${copyCard({ title: "Copy-Paste AI Prompt (ChatGPT / Claude / Codex / Gemini)", subtitle: "Works with any AI coding agent or chat model", body: aiPrompt })}
+      ${copyCard({ title: "1-Click AI Prompt (includes full schema automatically)", subtitle: "Give your resume + this prompt to ChatGPT, Claude, Codex, or Gemini", body: aiPrompt })}
     </article>
 
     <article class="card">
       <div class="card-head">
         <div>
-          <h3>How Your Friends Can Use This on the Same Computer (or Their Own)</h3>
-          <p class="card-sub">Each person gets their own file and their own separate Tracker, Job Form, and Brevo credentials in browser storage.</p>
+          <h3>3. Exact Data File Format (JSON Schema)</h3>
+          <p class="card-sub">This is the exact structure the app reads. Download it as a template or copy it directly.</p>
+        </div>
+        <div class="card-actions">
+          <button class="btn-sm" id="downloadJsonTemplate">Download candidate-template.json</button>
+          <button class="btn-sm primary" data-copy-el="schemaPreview">Copy Format</button>
+        </div>
+      </div>
+      <pre class="card-body schema-box" id="schemaPreview">${escapeHtml(schemaStr)}</pre>
+    </article>
+
+    <article class="card">
+      <div class="card-head">
+        <div>
+          <h3>4. Optional: Add Permanently to the Folder (for Sharing / Git)</h3>
+          <p class="card-sub">Prefer keeping a friend’s file in the repo folder instead of browser storage?</p>
         </div>
       </div>
       <ol class="guide-steps">
-        <li>Share this folder (or zip it) with your friend. No Node.js, database, or installation is needed.</li>
-        <li>Copy <code>candidates/_template.js</code> to <code>candidates/friend-name.js</code> and fill in their details (or use the AI prompt above).</li>
-        <li>Add <code>"friend-name.js"</code> to <code>candidates/index.js</code>:</li>
-      </ol>
-      <pre class="card-body" style="margin-top:8px">${escapeHtml(registerSnippet)}</pre>
-      <ol class="guide-steps" start="4">
-        <li>Refresh <code>index.html</code> (or run <code>python3 -m http.server 8000</code>) and pick their name from the <strong>Candidate</strong> dropdown at the top.</li>
-        <li>Direct shortcut URL for a specific friend: <code>index.html?candidate=friend-name</code></li>
+        <li>Download your file using <strong>Download .js</strong> above (or copy <code>candidates/_template.js</code>) into <code>candidates/friend-name.js</code>.</li>
+        <li>Add <code>"friend-name.js"</code> to <code>candidates/index.js</code> and refresh.</li>
+        <li>Direct link for a friend: <code>index.html?candidate=friend-name</code></li>
       </ol>
     </article>`;
 }

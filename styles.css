@@ -49,7 +49,7 @@ body { margin: 0; background: var(--canvas); color: var(--ink); font: 14.5px/1.5
 .btn-primary { background:white; color:var(--brand-dark); box-shadow:0 2px 8px #00000024; }
 .btn-primary:hover { filter:brightness(.96); }
 .btn-ghost { background:#ffffff14; border-color:#ffffff2e; color:white; }
-.btn-ghost:hover { background:#ffffff26; }
+.btn-ghost:hover, .btn-ghost.is-active { background:#ffffff2e; border-color:#ffffff80; }
 
 .control-bar { background:white; border-bottom:1px solid var(--line); box-shadow:0 2px 10px #0f172a08; }
 .control-bar-inner {
@@ -241,6 +241,34 @@ textarea { resize:vertical; margin-top:10px; }
 .st-rejected { background:#fee2e2; color:#991b1b; }
 .st-ghosted { background:#f1f5f9; color:#475569; }
 
+/* ---------- Welcome Modal & Schema Box ---------- */
+.modal-backdrop {
+  position:fixed; inset:0; background:#0f172a88; backdrop-filter:blur(4px);
+  display:grid; place-items:center; padding:18px; z-index:200;
+}
+.modal-backdrop[hidden] { display:none; }
+.modal-card {
+  width:min(100%, 640px); max-height:90vh; overflow:auto;
+  background:white; border-radius:16px; padding:22px 24px;
+  box-shadow:0 24px 60px #0f172a40; border:1px solid var(--line);
+}
+.modal-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+.modal-eyebrow { margin:0 0 3px; font-size:10.5px; font-weight:800; letter-spacing:.14em; color:var(--brand); }
+.modal-card h2 { margin:0; font-size:20px; color:var(--ink); letter-spacing:-.02em; }
+.modal-lead { margin:10px 0 14px; font-size:13.5px; color:#334155; }
+.modal-steps { display:grid; gap:10px; margin-bottom:18px; }
+.m-step { display:flex; gap:12px; align-items:flex-start; padding:10px 12px; border-radius:10px; background:#f8fafc; border:1px solid var(--line); }
+.m-num {
+  width:24px; height:24px; border-radius:50%; flex:none;
+  background:var(--brand); color:white; font-size:12px; font-weight:800;
+  display:grid; place-items:center; margin-top:1px;
+}
+.m-step strong { font-size:13.5px; color:var(--ink); }
+.m-step p { margin:3px 0 0; font-size:12.5px; color:#475569; line-height:1.45; }
+.m-step code { background:#e2e8f0; padding:1px 4px; border-radius:4px; font-size:11.5px; }
+.modal-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end; padding-top:12px; border-top:1px solid var(--line); }
+.schema-box { max-height:360px; overflow:auto; font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important; font-size:11.8px !important; }
+
 /* ---------- Toast ---------- */
 #toast {
   position:fixed; bottom:20px; right:20px; background:#101d32; color:white;
@@ -417,7 +445,7 @@ textarea { resize:vertical; margin-top:10px; }
 @page { size:A4; margin:10mm; }
 @media print {
   body { background:white; }
-  .app-header, .control-bar, .tips-panel, .tabs, .preview-topline, .pane-actions, .quick-bar, .edit-hint, #toast { display:none !important; }
+  .app-header, .control-bar, .tips-panel, .tabs, .preview-topline, .pane-actions, .quick-bar, .edit-hint, #toast, #welcomeModal { display:none !important; }
   .workspace { display:block; padding:0; margin:0; max-width:none; }
   .preview-area { margin:0; }
   .pane { display:none !important; }
